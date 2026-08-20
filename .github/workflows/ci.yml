@@ -31,9 +31,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 1.95.0 is the verified local toolchain (edition 2024 needs >= 1.85).
-      # FDN-03 will formalize this as a `rust/rust-toolchain.toml` and reconcile
-      # the readme's "1.97" claim; keep the CI pin in sync with that decision.
+      # 1.95.0 is the verified toolchain (edition 2024 needs >= 1.85) and is
+      # pinned by `rust/rust-toolchain.toml` (FDN-03). Keep this CI pin in sync
+      # with that file so CI and local builds use the same compiler.
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:

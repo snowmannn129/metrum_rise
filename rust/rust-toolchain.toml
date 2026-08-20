@@ -1,0 +1,6 @@
+# Pins the Rust toolchain to the verified version used for local development and
+# CI (FDN-03). Edition 2024 requires >= 1.85; 1.95.0 is what `cargo check --lib`
+# and the full `cargo test` suite were validated against.
+[toolchain]
+channel = "1.95.0"
+profile = "minimal"

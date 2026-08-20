@@ -6,7 +6,7 @@ License: [GNU General Public License, version 2](https://www.gnu.org/licenses/ol
 
 ## Requirements
 - Godot (4.x)
-- Rust  (made with 1.97)
+- Rust  (1.95.0, pinned by `rust/rust-toolchain.toml`)
 - Linux. Probably works with WSL2 just fine. As for a proper port, I personally do not care, one should not use Windows anymore anyways.
 
 ## How-to
