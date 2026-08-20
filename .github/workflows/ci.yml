@@ -1,0 +1,51 @@
+# FDN-01 — CI pipeline (dev/12_FULL_GAME_ROADMAP.md, P0).
+#
+# Runs `cargo check --lib` + `cargo test` on every push to `main` and every pull
+# request, so a missing/uncompilable file (e.g. the 2026-08-19 missing `crash.rs`
+# that shipped undetected) can never merge unnoticed again.
+#
+# All Rust dependencies are self-contained on the runner: `rusqlite` uses the
+# `bundled` SQLite (compiled via the preinstalled system C compiler), the geometry
+# crates (`parry2d`, `i_overlay`, `cavalier_contours`, `rstar`, `spade`) are pure
+# Rust, and the `godot` crate ships pre-generated bindings — so no Godot binary and
+# no extra system libraries are required for `check`/`test`.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-and-test:
+    name: Check & Test (Rust)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 1.95.0 is the verified local toolchain (edition 2024 needs >= 1.85).
+      # FDN-03 will formalize this as a `rust/rust-toolchain.toml` and reconcile
+      # the readme's "1.97" claim; keep the CI pin in sync with that decision.
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.95.0
+
+      - name: Cache cargo registry & build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust -> target
+
+      - name: Check compilation (lib)
+        run: cargo check --lib
+
+      - name: Run tests
+        run: cargo test
