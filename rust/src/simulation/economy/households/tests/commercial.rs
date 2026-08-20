@@ -68,7 +68,11 @@ fn explicit_work_area_capacity_scales_without_double_staffing_penalty() {
             < 0.001,
         "explicit work-area output storage should scale with committed area"
     );
-    building.set_inventory_units(output_port.resource_runtime_id, output_capacity - 2.0);
+    // Leave headroom above one hour of area-scaled output (280 units/day/ha * 0.2731 ha
+    // / 24 h ~= 3.2 units) but below one hour of the unscaled one-hectare rate (~= 11.7),
+    // so full staffing runs at full throughput while the headroom assertion below still
+    // catches a regression that stops scaling hourly output by the committed area.
+    building.set_inventory_units(output_port.resource_runtime_id, output_capacity - 5.0);
 
     assert_eq!(
         active_worker_capacity_for_profile(&catalog, &building, profile),
@@ -156,9 +160,12 @@ fn explicit_work_area_activity_uses_local_input_demand_plus_owa_allowance() {
             < 0.001,
         "farm activity should track operational local processing demand plus one weak OWA load"
     );
+    // worker_capacity is now 8/hectare and grain output 280/day, so the 2 ha farm has a
+    // physical capacity of ceil(8 * 2) = 16 slots and the activity floor above leaves
+    // ceil(16 * 200/560) = 6 active workers.
     assert_eq!(
         active_worker_capacity_for_profile(&catalog, &allocator.buildings[0], farm_profile),
-        10
+        6
     );
 }
 
